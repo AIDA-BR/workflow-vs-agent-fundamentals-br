@@ -72,3 +72,9 @@ def test_lexicon_separa_grupos_e_ignora_acentos():
     assert lexicon.match("Petrobras aposta em descarbonização e créditos de carbono") == {
         "transicao": 2
     }
+
+
+def test_vale_homonimos_com_maiuscula_e_do_vale():
+    assert ct.count_mentions("Mineradora no Vale Do Jequitinhonha", "VALE3") == 0
+    assert ct.count_mentions("Agência Ambiental do Vale celebra licença", "VALE3") == 0
+    assert ct.count_mentions("Ações da Vale sobem", "VALE3") == 1

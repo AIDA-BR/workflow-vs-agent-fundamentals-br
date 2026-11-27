@@ -100,7 +100,8 @@ COMPANY_NAMES: dict[str, tuple[str, tuple[str, ...]]] = {
     "VALE3": (
         r"\bVale\b",
         (
-            r"\bVale d[oaei]s?\b",
+            r"\bVale [dD][oaei]s?\b",
+            r"\b[dn]o Vale\b",
             r"\b(Alto|M[eé]dio|Baixo) Vale\b",
             r"\bVale (a pena|lembrar|ressaltar|destacar|dizer|notar|mencionar|salientar|observar|registrar)",
         ),
