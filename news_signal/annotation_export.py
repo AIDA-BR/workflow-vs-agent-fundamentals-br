@@ -5,8 +5,8 @@ Entrada:
 * ``data/news/annotation_key.csv`` (estrato e termos da lista, por notícia);
 * ``data/news/clean.sqlite`` (título, fonte, data e link de cada notícia).
 
-Saída: ``<out>/anotacoes.csv``, ``<out>/LEIAME.md`` e o .zip com os dois. O texto completo das
-notícias não vai no pacote, só o link para o original.
+Saída: ``<out>/anotacoes.csv`` (com o texto completo e limpo de cada notícia), ``<out>/LEIAME.md``
+e o .zip com os dois.
 
     cd news_signal && uv run annotation_export.py --labels <pasta dos JSON> --out ../data/news/export
 """
@@ -62,7 +62,7 @@ def build(
 ) -> pd.DataFrame:
     key = pd.read_csv(key_path)
     meta = pd.read_sql(
-        "SELECT gnews_url, source, title_clean, decoded_url FROM articles",
+        "SELECT gnews_url, source, title_clean, decoded_url, text_clean FROM articles",
         sqlite3.connect(clean_db),
     )
     df = key.merge(meta, on="gnews_url", how="left").merge(labels, on="item_id", how="left")
@@ -90,6 +90,7 @@ def build(
             "observacao": df.nota,
             "completa": df.completa,
             "respondida_em": df.updatedAt,
+            "texto": df.text_clean,
         }
     )
     return out.sort_values("id").reset_index(drop=True)
@@ -131,8 +132,9 @@ def readme(df: pd.DataFrame) -> str:
         "| `observacao` | comentário livre de quem anotou |",
         "| `completa` | todas as perguntas obrigatórias respondidas |",
         "| `respondida_em` | data e hora (UTC) da última alteração |",
+        "| `texto` | texto completo da notícia, já limpo |",
         "",
-        "O texto completo das notícias não está no pacote, para não redistribuir conteúdo de terceiros.",
+        'A coluna `texto` traz o texto completo da notícia, já limpo (sem listas de "leia também" e rodapés), como foi mostrado na anotação, mas sem o corte de 5.000 caracteres da página.',
         "",
         "## Resumo das respostas",
         "",
